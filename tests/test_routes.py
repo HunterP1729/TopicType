@@ -25,7 +25,7 @@ def client(monkeypatch):
 
 
 def test_index(client):
-    assert b"Typing Proficiency" in client.get("/").data
+    assert b"<h1>TopicType</h1>" in client.get("/").data
 
 
 def test_search_strips_html(client):

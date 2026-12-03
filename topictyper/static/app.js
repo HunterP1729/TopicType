@@ -21,7 +21,7 @@
 
   const el = {
     setup: $("setup"), topic: $("topic"), mode: $("mode"), length: $("length"), range: $("length-range"),
-    rangeNote: $("range-note"), status: $("status"), results: $("results"), titleTopic: $("title-topic"),
+    rangeNote: $("range-note"), status: $("status"), results: $("results"),
     placeholder: $("placeholder"), typing: $("typing"), capture: $("capture"), hint: $("hint"),
     clock: $("clock"), liveWpm: $("live-wpm"), secResults: $("sec-results"), summary: $("summary"),
     statsBody: $("stats-body"), legend: $("legend"), footnote: $("footnote"),
@@ -127,8 +127,7 @@
       return;
     }
     el.results.hidden = true;
-    el.titleTopic.textContent = article.title;
-    document.title = `Topic Typer — ${article.title}`;
+    document.title = `TopicType — ${article.title}`;
     el.footnote.innerHTML = "";
     el.footnote.append(
       "Text from the Wikipedia article “", link(article.url, article.title), "” (",
