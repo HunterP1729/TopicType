@@ -1,9 +1,13 @@
-# Topic Typer
+# TopicType
 
-Flask app (Python 3.12), plain JS frontend, no build step. Use the venv: `.venv/bin/python`.
+Static site (HTML, CSS and ES-module JS) with no build step and no backend. Hosted on GitHub Pages
+from `main` at the repo root.
 
-- Tests: `.venv/bin/python -m pytest` (Wikipedia is mocked via monkeypatching `wiki._get`).
-- Dev server: `.venv/bin/python app.py` on :5000.
+- Tests: `node --test tests/`. These are Node built-in tests with no dependencies. Wikipedia is
+  mocked by replacing `globalThis.fetch`.
+- Local preview: `python -m http.server 8000`. ES modules don't load from `file://`.
+- The browser calls the Wikipedia Action API directly. It needs `origin=*` for CORS and sends an
+  `Api-User-Agent` header to identify the app.
 - The UI deliberately imitates a LaTeX paper (Latin Modern, booktabs table, pgfplots-style chart).
-  Keep new UI in that style; all styling lives in `topictyper/static/style.css`.
-- Typing stats are computed client-side in `app.js` (`computeStats`).
+  Keep new UI in that style. All styling lives in `css/style.css`.
+- Typing stats are computed in `js/app.js` (`computeStats`).

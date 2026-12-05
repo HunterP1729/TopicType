@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import { afterEach, test } from "node:test";
+
+import { articleUrl, fetchExtract, search } from "../js/wiki.js";
+
+const realFetch = globalThis.fetch;
+afterEach(() => { globalThis.fetch = realFetch; });
+
+function mockFetch(handler) {
+  const calls = [];
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url: new URL(url), init });
+    return { ok: true, status: 200, json: async () => handler(new URL(url).searchParams) };
+  };
+  return calls;
+}
+
+test("search drops disambiguation pages and sends CORS + identity params", async () => {
+  const calls = mockFetch(() => ({ query: { search: [
+    { title: "Heart", snippet: 'The <span class="searchmatch">heart</span>' },
+    { title: "Heart (disambiguation)", snippet: "" },
+  ] } }));
+  const strip = (html) => html.replace(/<[^>]+>/g, "");
+  const results = await search("heart", 6, strip);
+  assert.deepEqual(results, [
+    { title: "Heart", snippet: "The heart", url: "https://en.wikipedia.org/wiki/Heart" },
+  ]);
+  assert.equal(calls[0].url.searchParams.get("origin"), "*");
+  assert.match(calls[0].init.headers["Api-User-Agent"], /TopicType/);
+});
+
+test("fetchExtract returns canonical title and caches", async () => {
+  const calls = mockFetch(() => ({ query: { pages: [{ title: "Heart", extract: "Some text." }] } }));
+  assert.deepEqual(await fetchExtract("heart"), { title: "Heart", extract: "Some text." });
+  await fetchExtract("heart");
+  assert.equal(calls.length, 1);
+});
+
+test("fetchExtract rejects missing pages", async () => {
+  mockFetch(() => ({ query: { pages: [{ title: "Nope", missing: true }] } }));
+  await assert.rejects(fetchExtract("Nope"), /No article found/);
+});
+
+test("articleUrl encodes titles", () => {
+  assert.equal(articleUrl("José Martí"), "https://en.wikipedia.org/wiki/Jos%C3%A9_Mart%C3%AD");
+  assert.equal(articleUrl("AC/DC"), "https://en.wikipedia.org/wiki/AC/DC");
+});

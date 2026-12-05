@@ -1,0 +1,49 @@
+// Thin client for the English Wikipedia Action API, called directly from the browser.
+
+const API_URL = "https://en.wikipedia.org/w/api.php";
+const ARTICLE_URL = "https://en.wikipedia.org/wiki/";
+// Browsers can't set User-Agent; Wikimedia reads this header instead to identify API clients.
+const HEADERS = { "Api-User-Agent": "TopicType/1.0 (https://github.com/HunterP1789/TopicType)" };
+
+const cache = new Map();
+
+async function get(params) {
+  // origin=* enables anonymous CORS requests.
+  const query = new URLSearchParams({ format: "json", formatversion: "2", origin: "*", ...params });
+  let resp;
+  try {
+    resp = await fetch(`${API_URL}?${query}`, { headers: HEADERS });
+  } catch {
+    throw new Error("Could not reach Wikipedia. Check your connection.");
+  }
+  if (!resp.ok) throw new Error(`Wikipedia request failed (${resp.status}).`);
+  return resp.json();
+}
+
+export function articleUrl(title) {
+  return ARTICLE_URL + encodeURIComponent(title.replaceAll(" ", "_")).replace(/%2F/g, "/");
+}
+
+function stripHtml(html) {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  return doc.body.textContent ?? "";
+}
+
+export async function search(query, limit = 6, toText = stripHtml) {
+  const data = await get({ action: "query", list: "search", srsearch: query,
+                           srlimit: String(limit), srnamespace: "0", srprop: "snippet" });
+  return (data.query?.search ?? [])
+    .filter((hit) => !hit.title.endsWith("(disambiguation)"))
+    .map((hit) => ({ title: hit.title, snippet: toText(hit.snippet ?? ""), url: articleUrl(hit.title) }));
+}
+
+// Return { title, extract } for an article, following redirects. Results are cached per page load.
+export async function fetchExtract(title) {
+  if (cache.has(title)) return cache.get(title);
+  const data = await get({ action: "query", prop: "extracts", explaintext: "1", redirects: "1", titles: title });
+  const page = data.query?.pages?.[0];
+  if (!page || page.missing || !page.extract) throw new Error(`No article found for “${title}”.`);
+  const result = { title: page.title, extract: page.extract };
+  cache.set(title, result);
+  return result;
+}

@@ -1,0 +1,12 @@
+{
+  "name": "topictype",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Typing tests built from Wikipedia articles, styled like a LaTeX paper.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/",
+    "start": "python -m http.server 8000"
+  }
+}

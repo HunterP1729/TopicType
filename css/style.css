@@ -1,13 +1,13 @@
 /* A LaTeX-article look: Latin Modern on a US-letter "sheet". */
 
 @font-face { font-family: "Latin Modern"; font-style: normal; font-weight: 400; font-display: swap;
-  src: url("vendor/fonts/LM-regular.woff2") format("woff2"); }
+  src: url("../vendor/fonts/LM-regular.woff2") format("woff2"); }
 @font-face { font-family: "Latin Modern"; font-style: italic; font-weight: 400; font-display: swap;
-  src: url("vendor/fonts/LM-italic.woff2") format("woff2"); }
+  src: url("../vendor/fonts/LM-italic.woff2") format("woff2"); }
 @font-face { font-family: "Latin Modern"; font-style: normal; font-weight: 700; font-display: swap;
-  src: url("vendor/fonts/LM-bold.woff2") format("woff2"); }
+  src: url("../vendor/fonts/LM-bold.woff2") format("woff2"); }
 @font-face { font-family: "Latin Modern"; font-style: italic; font-weight: 700; font-display: swap;
-  src: url("vendor/fonts/LM-bold-italic.woff2") format("woff2"); }
+  src: url("../vendor/fonts/LM-bold-italic.woff2") format("woff2"); }
 
 :root {
   color-scheme: light;

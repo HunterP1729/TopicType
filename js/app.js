@@ -1,8 +1,9 @@
-(() => {
-  "use strict";
+import { LIMITS, pickExcerpt, targetWords } from "./excerpt.js";
+import { cleanExtract } from "./textclean.js";
+import * as wiki from "./wiki.js";
 
+(() => {
   const $ = (id) => document.getElementById(id);
-  const LIMITS = { words: { min: 50, max: 300, step: 10 }, seconds: { min: 15, max: 120, step: 5 } };
   const INK = "#111", GREY = "#777", RED = "#b3261e";
   const SERIF = getComputedStyle(document.documentElement).getPropertyValue("--serif").trim();
 
@@ -75,15 +76,6 @@
     el.status.classList.toggle("error", isError);
   }
 
-  async function getJSON(url) {
-    let resp;
-    try { resp = await fetch(url); }
-    catch { throw new Error("Could not reach the server."); }
-    const data = await resp.json().catch(() => ({}));
-    if (!resp.ok) throw new Error(data.error || `Request failed (${resp.status}).`);
-    return data;
-  }
-
   el.setup.addEventListener("submit", async (e) => {
     e.preventDefault();
     const q = el.topic.value.trim();
@@ -91,7 +83,7 @@
     setStatus("Searching Wikipedia…");
     el.results.hidden = true;
     try {
-      const { results } = await getJSON(`/api/search?q=${encodeURIComponent(q)}`);
+      const results = await wiki.search(q);
       if (!results.length) { setStatus(`No articles found for “${q}”.`, true); return; }
       renderSearchResults(results);
       setStatus("Select an article:");
@@ -119,13 +111,22 @@
 
   async function loadExcerpt(title) {
     setStatus(`Retrieving an excerpt from “${title}”…`);
-    const param = settings.mode === "words" ? `words=${settings.words}` : `seconds=${settings.seconds}`;
+    const target = settings.mode === "words"
+      ? targetWords({ words: settings.words })
+      : targetWords({ seconds: settings.seconds });
+    let page;
     try {
-      article = await getJSON(`/api/excerpt?title=${encodeURIComponent(title)}&${param}`);
+      page = await wiki.fetchExtract(title);
     } catch (err) {
       setStatus(err.message, true);
       return;
     }
+    const excerpt = pickExcerpt(cleanExtract(page.extract), target);
+    if (!excerpt.text) {
+      setStatus(`“${page.title}” has no usable prose. Try another article.`, true);
+      return;
+    }
+    article = { title: page.title, url: wiki.articleUrl(page.title), ...excerpt };
     el.results.hidden = true;
     document.title = `TopicType — ${article.title}`;
     el.footnote.innerHTML = "";

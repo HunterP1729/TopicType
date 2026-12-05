@@ -1,35 +1,46 @@
-# Topic Typer
+# TopicType
 
-Typing tests made from informative text. Pick a topic, and Topic Typer pulls an excerpt from the
-matching English Wikipedia article. Then it measures your speed and accuracy, and graphs your speed
-over the test. The page is styled like a LaTeX article.
+**[Try it →](https://hunterp1789.github.io/TopicType/)**
 
-## Run
+Typing tests made from informative text. Pick any topic, and TopicType pulls an excerpt from the
+matching English Wikipedia article. When you finish, it reports your speed and accuracy and graphs
+your speed over the test. The page is styled like a LaTeX paper.
 
-```sh
-python -m venv .venv
-.venv/bin/python -m pip install -r requirements-dev.txt   # .venv\Scripts\python on Windows
-.venv/bin/python app.py                                    # http://127.0.0.1:5000
-.venv/bin/python -m pytest
-```
+- Choose a length in **words** (50–300) or **seconds** (15–120).
+- **Results:**
+  - Net and raw WPM.
+  - Accuracy, where errors you fixed still count against you.
+  - Errors, words correct and characters correct.
+  - A chart of speed over time with errors marked.
+- Esc restarts. Your settings and personal best are saved in your browser.
 
 ## How it works
 
-- `topictyper/wiki.py` searches Wikipedia and fetches plaintext extracts through the Action API.
-  It caches up to 64 articles in memory.
-- `topictyper/textclean.py` removes headings and reference sections. It converts quotes, dashes and
-  accents to ASCII so every character can be typed on a US keyboard.
-- `topictyper/excerpt.py` picks a run of whole sentences that starts at a paragraph and is close to
-  the target length. Lead paragraphs are favoured.
-  - Words mode accepts 50–300 words.
-  - Time mode accepts 15–120 s and sizes the text at 2.5 words/s, so you won't run out.
-- `topictyper/static/app.js` is the typing engine, stats and Chart.js figure.
-  - Net WPM = correct characters / 5 / minutes.
-  - Raw WPM counts every keystroke.
-  - Accuracy = correct keystrokes / all keystrokes, so errors you fixed still count.
+It's a static site with no build step and no server. The browser calls the Wikipedia API directly.
 
-Chart.js 4.4.1 and the Latin Modern fonts (GUST Font License, from
-[latex-css](https://github.com/vincentdoerig/latex-css)) are vendored in `static/vendor/`.
+| File | Purpose |
+| --- | --- |
+| `js/wiki.js` | Searches Wikipedia and fetches plaintext article extracts. |
+| `js/textclean.js` | Removes headings and reference sections. Converts quotes, dashes and accents to ASCII so every character can be typed on a US keyboard. |
+| `js/excerpt.js` | Picks a run of whole sentences that starts at a paragraph and is close to the target length. Lead paragraphs are favoured. Time mode sizes the text at 2.5 words/s. |
+| `js/app.js` | Typing engine, stats and chart. |
 
-Excerpt text comes from Wikipedia under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-The page credits the source article for every test.
+Net WPM = correct characters / 5 / minutes. Raw WPM counts every keystroke.
+
+## Development
+
+The site uses ES modules, so serve it over HTTP. Opening `index.html` directly from disk won't work.
+
+```sh
+python -m http.server 8000      # then open http://127.0.0.1:8000
+node --test tests/              # unit tests, no npm install needed
+```
+
+## Credits and licences
+
+- Code: [MIT](LICENSE).
+- Excerpt text comes from Wikipedia under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+  The page credits the source article for every test.
+- [Chart.js](https://www.chartjs.org/) 4.4.1 (MIT) is included in `vendor/`.
+- The Latin Modern fonts (GUST Font License) are included in `vendor/fonts/`. They come from
+  [latex-css](https://github.com/vincentdoerig/latex-css).
