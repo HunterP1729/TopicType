@@ -37,6 +37,13 @@ export async function search(query, limit = 6, toText = stripHtml) {
     .map((hit) => ({ title: hit.title, snippet: toText(hit.snippet ?? ""), url: articleUrl(hit.title) }));
 }
 
+// A random sample of Featured and Good articles: long, well-written prose, unlike most random pages.
+export async function randomArticles(limit = 5) {
+  const data = await get({ action: "query", list: "search", srsearch: "incategory:Featured_articles|Good_articles",
+                           srsort: "random", srlimit: String(limit), srnamespace: "0", srprop: "" });
+  return (data.query?.search ?? []).map((hit) => hit.title);
+}
+
 // Return { title, extract, description } for an article, following redirects. Results are cached per page load.
 export async function fetchExtract(title) {
   if (cache.has(title)) return cache.get(title);

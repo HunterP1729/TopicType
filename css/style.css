@@ -100,7 +100,7 @@ sup { font-size: .68em; line-height: 0; }
 .inline-field.num { width: 3.2em; text-align: center; -moz-appearance: textfield; }
 .inline-field.num::-webkit-inner-spin-button,
 .inline-field.num::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-.inline-field.topic { width: 11em; font-style: italic; }
+.inline-field.topic { width: auto; max-width: 100%; font-style: italic; }
 .inline-field.topic::placeholder { color: var(--untyped); }
 select.inline-field { appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 2px; }
 

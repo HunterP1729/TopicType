@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 
-import { articleUrl, fetchExtract, search } from "../js/wiki.js";
+import { articleUrl, fetchExtract, randomArticles, search } from "../js/wiki.js";
 
 const realFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = realFetch; });
@@ -45,4 +45,13 @@ test("fetchExtract rejects missing pages", async () => {
 test("articleUrl encodes titles", () => {
   assert.equal(articleUrl("José Martí"), "https://en.wikipedia.org/wiki/Jos%C3%A9_Mart%C3%AD");
   assert.equal(articleUrl("AC/DC"), "https://en.wikipedia.org/wiki/AC/DC");
+});
+
+test("randomArticles samples Featured and Good articles in random order", async () => {
+  const calls = mockFetch(() => ({ query: { search: [{ title: "Western barn owl" }, { title: "Hurricane Iris" }] } }));
+  assert.deepEqual(await randomArticles(2), ["Western barn owl", "Hurricane Iris"]);
+  const params = calls[0].url.searchParams;
+  assert.equal(params.get("srsort"), "random");
+  assert.equal(params.get("srsearch"), "incategory:Featured_articles|Good_articles");
+  assert.equal(params.get("srlimit"), "2");
 });

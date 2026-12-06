@@ -7,6 +7,8 @@ matching English Wikipedia article. When you finish, it reports your speed and a
 your speed over the test. The page is styled like a LaTeX paper.
 
 - Choose a length in **words** (50–300) or **seconds** (15–120).
+- Search for any topic, or click **random article** to get an excerpt from one of Wikipedia's
+  ~50,000 Featured and Good articles.
 - **Results:**
   - Net and raw WPM.
   - Accuracy, where errors you fixed still count against you.

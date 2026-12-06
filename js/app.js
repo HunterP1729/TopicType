@@ -71,6 +71,12 @@ import * as wiki from "./wiki.js";
   el.range.addEventListener("change", lengthCommitted);
   el.length.addEventListener("change", () => { setLength(el.length.value); lengthCommitted(); });
 
+  // Grow the topic field with its text so long article titles aren't clipped.
+  function fitTopic() {
+    el.topic.size = Math.max(14, el.topic.value.length + 2);
+  }
+  el.topic.addEventListener("input", fitTopic);
+
   function setStatus(text, isError = false) {
     el.status.textContent = text;
     el.status.classList.toggle("error", isError);
@@ -109,25 +115,19 @@ import * as wiki from "./wiki.js";
     el.results.hidden = false;
   }
 
-  async function loadExcerpt(title) {
-    setStatus(`Retrieving an excerpt from “${title}”…`);
-    const target = settings.mode === "words"
+  function currentTarget() {
+    return settings.mode === "words"
       ? targetWords({ words: settings.words })
       : targetWords({ seconds: settings.seconds });
-    let page;
-    try {
-      page = await wiki.fetchExtract(title);
-    } catch (err) {
-      setStatus(err.message, true);
-      return;
-    }
+  }
+
+  // Fetch an article and cut an excerpt from it; null if it has no usable prose.
+  async function buildArticle(title, target) {
+    const page = await wiki.fetchExtract(title);
     const paragraphs = cleanExtract(page.extract);
     const excerpt = pickExcerpt(paragraphs, target);
-    if (!excerpt.text) {
-      setStatus(`“${page.title}” has no usable prose. Try another article.`, true);
-      return;
-    }
-    article = {
+    if (!excerpt.text) return null;
+    return {
       title: page.title,
       url: wiki.articleUrl(page.title),
       description: page.description,
@@ -135,6 +135,48 @@ import * as wiki from "./wiki.js";
       synopsis: splitSentences(paragraphs[0] ?? "").slice(0, 2).join(" "),
       ...excerpt,
     };
+  }
+
+  async function loadExcerpt(title) {
+    setStatus(`Retrieving an excerpt from “${title}”…`);
+    let next;
+    try {
+      next = await buildArticle(title, currentTarget());
+    } catch (err) {
+      setStatus(err.message, true);
+      return;
+    }
+    if (!next) {
+      setStatus(`“${title}” has no usable prose. Try another article.`, true);
+      return;
+    }
+    showArticle(next);
+  }
+
+  // Try a few random articles and take the first long enough for the requested length.
+  async function loadRandom() {
+    if (test && test.start && !test.done) clearInterval(test.timer);
+    setStatus("Choosing a random article…");
+    el.results.hidden = true;
+    const target = currentTarget();
+    let fallback = null;
+    try {
+      for (const title of await wiki.randomArticles(5)) {
+        const next = await buildArticle(title, target);
+        if (next && !next.truncated) { showArticle(next, true); return; }
+        fallback ??= next;
+      }
+    } catch (err) {
+      setStatus(err.message, true);
+      return;
+    }
+    if (fallback) showArticle(fallback, true);
+    else setStatus("Couldn’t find a suitable random article. Try again.", true);
+  }
+
+  function showArticle(next, random = false) {
+    article = next;
+    if (random) { el.topic.value = article.title; fitTopic(); }
     el.results.hidden = true;
     document.title = `TopicType — ${article.title}`;
     el.footnote.innerHTML = "";
@@ -144,7 +186,9 @@ import * as wiki from "./wiki.js";
       "), licensed under ", link("https://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0"),
       `. Retrieved ${$("date").textContent}; lightly normalized for typing.`,
     );
-    let note = `An excerpt of ${article.words} words.`;
+    let note = random
+      ? `A random excerpt of ${article.words} words from “${article.title}”.`
+      : `An excerpt of ${article.words} words.`;
     if (article.truncated) note = `The article is short, so the whole of it (${article.words} words) is used.`;
     setStatus(note);
     prepareTest();
@@ -462,11 +506,18 @@ import * as wiki from "./wiki.js";
 
   $("btn-retry").addEventListener("click", prepareTest);
   $("btn-new").addEventListener("click", () => loadExcerpt(article.title));
+  $("btn-random").addEventListener("click", loadRandom);
+  $("btn-random-again").addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    loadRandom();
+  });
   $("btn-topic").addEventListener("click", () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
     el.topic.value = "";
+    fitTopic();
     el.topic.focus({ preventScroll: true });
   });
 
   applyMode();
+  fitTopic();
 })();
