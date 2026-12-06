@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { pickExcerpt, splitSentences, targetWords } from "../js/excerpt.js";
+import { LIMITS, PRESETS, nearestPreset, pickExcerpt, splitSentences, targetWords } from "../js/excerpt.js";
 
 // Small seeded PRNG so runs are reproducible.
 function mulberry32(seed) {
@@ -68,4 +68,19 @@ test("targetWords clamps and converts seconds", () => {
   assert.equal(targetWords({ seconds: 60 }), 150);
   assert.equal(targetWords({ seconds: 5 }), Math.round(15 * 2.5));
   assert.throws(() => targetWords());
+});
+
+test("presets sit within the length limits", () => {
+  for (const mode of ["words", "seconds"]) {
+    for (const n of PRESETS[mode]) assert.ok(n >= LIMITS[mode].min && n <= LIMITS[mode].max, `${mode} ${n}`);
+  }
+});
+
+test("nearestPreset snaps old free-form lengths", () => {
+  assert.equal(nearestPreset("words", 120), 100);
+  assert.equal(nearestPreset("words", 260), 300);
+  assert.equal(nearestPreset("words", 50), 50);
+  assert.equal(nearestPreset("seconds", 45), 30);
+  assert.equal(nearestPreset("seconds", 100), 120);
+  assert.equal(nearestPreset("words", undefined), 50);
 });

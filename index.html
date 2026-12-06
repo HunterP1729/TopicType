@@ -24,13 +24,10 @@
       <button type="submit" class="sc-link">search</button> &middot;
       <button type="button" class="sc-link" id="btn-random">random</button>
     </p>
-    <p class="controls-row small">
-      <input id="length" class="inline-field num" type="number" inputmode="numeric" aria-label="Length">
-      <select id="mode" class="inline-field" aria-label="Length unit">
-        <option value="words">words</option>
-        <option value="seconds">seconds</option>
-      </select>
-      <span class="muted" id="range-note"></span>
+    <p class="controls-row small lengths">
+      <span id="mode-buttons" role="group" aria-label="Test type"></span>
+      <span class="bar" aria-hidden="true">|</span>
+      <span id="preset-buttons" role="group" aria-label="Test length"></span>
     </p>
   </form>
   <p class="status" id="status" role="status"></p>

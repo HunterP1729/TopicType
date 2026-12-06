@@ -8,6 +8,7 @@ const PROSE = "The mitochondrion is an organelle found in the cells of most euka
 test("toAscii maps punctuation and accents", () => {
   assert.equal(toAscii("“Café” – naïve…"), '"Cafe" - naive...');
   assert.equal(toAscii("Straße æther"), "Strasse aether");
+  assert.equal(toAscii("a mass of 1⁄81 of Earth's"), "a mass of 1/81 of Earth's");
   assert.equal(toAscii("中文 text"), " text");
 });
 

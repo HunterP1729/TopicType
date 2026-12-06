@@ -6,7 +6,8 @@ Typing tests made from informative text. Pick any topic, and TopicType pulls an 
 matching English Wikipedia article. When you finish, it reports your speed and accuracy and graphs
 your speed over the test. The page is styled like a LaTeX paper.
 
-- Choose a length in **words** (50–300) or **seconds** (15–120).
+- Pick a preset length: **50 / 100 / 200 / 300 words** or **15 / 30 / 60 / 120 seconds**. Excerpts
+  always end on a full sentence, so word counts land near the preset rather than exactly on it.
 - Search for any topic, or click **random article** to get an excerpt from one of Wikipedia's
   ~50,000 Featured and Good articles.
 - **Results:**

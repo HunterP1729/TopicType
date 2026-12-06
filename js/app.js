@@ -1,4 +1,4 @@
-import { LIMITS, pickExcerpt, splitSentences, targetWords } from "./excerpt.js";
+import { PRESETS, nearestPreset, pickExcerpt, splitSentences, targetWords } from "./excerpt.js";
 import { GREY, INK, RED, applyChartDefaults, axis, crossSample, lineSample, pgfFrame, tooltip } from "./plot.js";
 import { allTests, saveTest } from "./store.js";
 import { cleanExtract } from "./textclean.js";
@@ -19,10 +19,13 @@ import * as wiki from "./wiki.js";
   };
 
   const settings = Object.assign({ mode: "words", words: 100, seconds: 60 }, store.get("settings", {}));
+  if (!PRESETS[settings.mode]) settings.mode = "words";
+  settings.words = nearestPreset("words", settings.words);
+  settings.seconds = nearestPreset("seconds", settings.seconds);
 
   const el = {
-    setup: $("setup"), topic: $("topic"), mode: $("mode"), length: $("length"),
-    rangeNote: $("range-note"), status: $("status"), results: $("results"),
+    setup: $("setup"), topic: $("topic"), modeButtons: $("mode-buttons"), presetButtons: $("preset-buttons"),
+    status: $("status"), results: $("results"),
     placeholder: $("placeholder"), typing: $("typing"), capture: $("capture"), hint: $("hint"),
     clock: $("clock"), liveWpm: $("live-wpm"), secResults: $("sec-results"),
     hlWpm: $("hl-wpm"), hlAcc: $("hl-acc"), best: $("best"),
@@ -36,33 +39,36 @@ import * as wiki from "./wiki.js";
 
   // ---------------------------------------------------------------- setup form
 
-  function applyMode() {
-    const lim = LIMITS[settings.mode];
-    Object.assign(el.length, { min: lim.min, max: lim.max, step: lim.step, value: settings[settings.mode] });
-    el.mode.value = settings.mode;
-    el.rangeNote.textContent = `(${lim.min}-${lim.max})`;
+  // Small-caps button rows; the current choice renders as plain ink and is marked aria-pressed.
+  function buttonRow(container, options, current, onPick) {
+    const nodes = [];
+    options.forEach(({ value, label }, i) => {
+      if (i) nodes.push(" · ");
+      const btn = Object.assign(document.createElement("button"), { type: "button", className: "sc-link choice", textContent: label });
+      btn.setAttribute("aria-pressed", String(value === current));
+      btn.addEventListener("click", () => {
+        btn.blur();  // keep focus off the controls so Tab then Enter still works
+        onPick(value);
+      });
+      nodes.push(btn);
+    });
+    container.replaceChildren(...nodes);
   }
 
-  function setLength(value) {
-    const lim = LIMITS[settings.mode];
-    const n = Math.max(lim.min, Math.min(lim.max, Math.round(Number(value) || lim.min)));
-    settings[settings.mode] = n;
-    el.length.value = n;
+  function renderLengths() {
+    buttonRow(el.modeButtons, [{ value: "words", label: "words" }, { value: "seconds", label: "time" }],
+      settings.mode, (mode) => { settings.mode = mode; lengthChanged(); });
+    const unit = settings.mode === "seconds" ? "s" : "";
+    buttonRow(el.presetButtons, PRESETS[settings.mode].map((n) => ({ value: n, label: `${n}${unit}` })),
+      settings[settings.mode], (n) => { settings[settings.mode] = n; lengthChanged(); });
+  }
+
+  // Save the choice and, unless a test is underway, fetch a fresh excerpt of the new length.
+  function lengthChanged() {
     store.set("settings", settings);
-  }
-
-  // A new length only takes effect once the field settles, then a fresh excerpt is fetched.
-  function lengthCommitted() {
+    renderLengths();
     if (article && !(test && test.start && !test.done)) loadExcerpt(article.title);
   }
-
-  el.mode.addEventListener("change", () => {
-    settings.mode = el.mode.value;
-    store.set("settings", settings);
-    applyMode();
-    lengthCommitted();
-  });
-  el.length.addEventListener("change", () => { setLength(el.length.value); lengthCommitted(); });
 
   // Grow the topic field with its text so long article titles aren't clipped.
   function fitTopic() {
@@ -203,7 +209,8 @@ import * as wiki from "./wiki.js";
       "Source: ", link(article.url, article.title), ", Wikipedia, ",
       link("https://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0"), ".",
     );
-    const length = article.truncated ? `whole article, ${article.words} words` : `${article.words} words`;
+    const length = article.truncated ? `whole article, ${article.words} words`
+      : settings.mode === "seconds" ? `${settings.seconds}s test` : `${article.words} words`;
     setStatus(`${random ? "Random: " : ""}${article.title} · ${length}`);
     prepareTest();
   }
@@ -505,6 +512,6 @@ import * as wiki from "./wiki.js";
     el.topic.focus({ preventScroll: true });
   });
 
-  applyMode();
+  renderLengths();
   fitTopic();
 })();

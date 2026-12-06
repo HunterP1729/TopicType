@@ -1,6 +1,8 @@
 // Pick a contiguous run of whole sentences close to a target word count.
 
 export const LIMITS = { words: { min: 50, max: 300, step: 10 }, seconds: { min: 15, max: 120, step: 5 } };
+// The lengths offered in the UI.
+export const PRESETS = { words: [50, 100, 200, 300], seconds: [15, 30, 60, 120] };
 // Enough text that a 150 WPM typist never runs out in time mode.
 export const WORDS_PER_SECOND = 2.5;
 
@@ -27,6 +29,12 @@ export function splitSentences(paragraph) {
   const tail = `${buf} ${paragraph.slice(pos).trim()}`.trim();
   if (tail) parts.push(tail);
   return parts;
+}
+
+// Map any saved length (e.g. from the old free-form field) to the nearest preset.
+export function nearestPreset(mode, value) {
+  const options = PRESETS[mode] ?? PRESETS.words;
+  return options.reduce((best, p) => (Math.abs(p - value) < Math.abs(best - value) ? p : best), options[0]);
 }
 
 export function targetWords({ words, seconds } = {}) {
