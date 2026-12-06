@@ -14,7 +14,7 @@ your speed over the test. The page is styled like a LaTeX paper.
   - Accuracy, where errors you fixed still count against you.
   - Errors, words correct and characters correct.
   - A chart of speed over time with errors marked.
-- Esc restarts.
+- Esc restarts. Tab then Enter jumps to a new random excerpt.
 - **History page:** every finished test is saved in your browser. The page shows:
   - overall statistics, and speed and accuracy trends;
   - a log of every test;

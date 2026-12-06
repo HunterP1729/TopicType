@@ -154,25 +154,52 @@ import * as wiki from "./wiki.js";
   }
 
   // Try a few random articles and take the first long enough for the requested length.
+  let randomLoading = false;
   async function loadRandom() {
-    if (test && test.start && !test.done) clearInterval(test.timer);
+    if (randomLoading) return;
+    randomLoading = true;
+    // Freeze any attempt in progress so keystrokes and the clock don't run during the fetch.
+    if (test && !test.done) { clearInterval(test.timer); test.done = true; }
     setStatus("Choosing a random article…");
     el.results.hidden = true;
     const target = currentTarget();
-    let fallback = null;
+    let next = null;
     try {
       for (const title of await wiki.randomArticles(5)) {
-        const next = await buildArticle(title, target);
-        if (next && !next.truncated) { showArticle(next, true); return; }
-        fallback ??= next;
+        const candidate = await buildArticle(title, target);
+        next ??= candidate;
+        if (candidate && !candidate.truncated) { next = candidate; break; }
       }
+      if (next) showArticle(next, true);
+      else setStatus("Couldn’t find a suitable random article. Try again.", true);
     } catch (err) {
       setStatus(err.message, true);
+    } finally {
+      randomLoading = false;
+      // On failure, give back a usable test on the previous excerpt.
+      if (!next && article) prepareTest();
+    }
+  }
+
+  // Tab then Enter loads a random excerpt. Only armed while the typing area (or nothing) has
+  // focus, so Tab still moves between fields and buttons everywhere else.
+  let tabArmedAt = 0;
+  document.addEventListener("keydown", (e) => {
+    const typingFocus = document.activeElement === el.capture || document.activeElement === document.body;
+    if (e.key === "Tab" && !e.shiftKey && typingFocus) {
+      e.preventDefault();
+      tabArmedAt = performance.now();
       return;
     }
-    if (fallback) showArticle(fallback, true);
-    else setStatus("Couldn’t find a suitable random article. Try again.", true);
-  }
+    if (e.key === "Enter" && performance.now() - tabArmedAt < 1500 && typingFocus) {
+      e.preventDefault();
+      e.stopPropagation();
+      tabArmedAt = 0;
+      loadRandom();
+      return;
+    }
+    tabArmedAt = 0;
+  }, true);
 
   function showArticle(next, random = false) {
     article = next;
