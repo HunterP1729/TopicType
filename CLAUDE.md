@@ -10,6 +10,9 @@ from `main` at the repo root.
   `Api-User-Agent` header to identify the app.
 - The UI deliberately imitates a LaTeX paper (Latin Modern, booktabs table, pgfplots-style chart).
   Keep new UI in that style. All styling lives in `css/style.css`.
+- Visual style only, not paper-style wording. Don't add mock-academic prose (abstracts, "the
+  subject", numbered sections, Table/Figure captions). Keep the wording short and put the focus on
+  the typing text.
 - Typing stats are computed in `js/app.js` (`computeStats`). Finished tests are saved through
   `js/store.js` (IndexedDB, browser-only) and summarized by the pure functions in `js/records.js`.
   The record shape is documented at the top of `records.js`. Exports use format

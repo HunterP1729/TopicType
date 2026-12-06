@@ -14,82 +14,66 @@
     <span><span class="sc-current" aria-current="page">test</span> &middot; <a class="sc-link" href="history.html">history</a></span>
   </nav>
 
-  <header class="titleblock">
+  <header class="titleblock compact">
     <h1>TopicType</h1>
-    <p class="author">Wikipedia contributors<sup class="fnmark">1</sup></p>
-    <p class="date" id="date"></p>
   </header>
 
-  <section class="abstract">
-    <h2>Abstract</h2>
-    <form id="setup" autocomplete="off">
-      <p>
-        We measure the typing speed and accuracy of a single subject transcribing an excerpt of
-        <input id="length" class="inline-field num" type="number" inputmode="numeric" aria-label="Length">
-        <select id="mode" class="inline-field" aria-label="Length unit">
-          <option value="words">words</option>
-          <option value="seconds">seconds</option>
-        </select>
-        from the English Wikipedia article on
-        <input id="topic" class="inline-field topic" type="text" placeholder="topic" aria-label="Topic">.
-        <button type="submit" class="sc-link">search</button> &middot;
-        <button type="button" class="sc-link" id="btn-random">random article</button>
-      </p>
-      <input id="length-range" class="range" type="range" aria-label="Length slider">
-      <p class="range-note" id="range-note"></p>
-    </form>
-    <p class="status" id="status" role="status"></p>
-    <ol class="results-list" id="results" hidden></ol>
+  <form id="setup" class="controls" autocomplete="off">
+    <p class="controls-row">
+      <input id="topic" class="inline-field topic" type="text" placeholder="any topic" aria-label="Topic">
+      <button type="submit" class="sc-link">search</button> &middot;
+      <button type="button" class="sc-link" id="btn-random">random</button>
+    </p>
+    <p class="controls-row small">
+      <input id="length" class="inline-field num" type="number" inputmode="numeric" aria-label="Length">
+      <select id="mode" class="inline-field" aria-label="Length unit">
+        <option value="words">words</option>
+        <option value="seconds">seconds</option>
+      </select>
+      <span class="muted" id="range-note"></span>
+    </p>
+  </form>
+  <p class="status" id="status" role="status"></p>
+  <ol class="results-list" id="results" hidden></ol>
+
+  <section class="excerpt-wrap" aria-label="Excerpt">
+    <aside class="marginnote" id="marginnote" aria-live="off">
+      <span id="clock"></span><br><span id="live-wpm"></span>
+    </aside>
+    <p class="placeholder" id="placeholder">Choose a topic, or press <kbd>Tab</kbd> then <kbd>Enter</kbd>
+      for a random excerpt.</p>
+    <div class="typing" id="typing" tabindex="0" hidden></div>
+    <input id="capture" class="capture" type="text" autocapitalize="off" autocomplete="off"
+           autocorrect="off" spellcheck="false" aria-label="Typing input">
+    <p class="hint" id="hint" hidden><kbd>Esc</kbd> restart &middot; <kbd>Tab</kbd> then <kbd>Enter</kbd> random excerpt</p>
   </section>
 
-  <section id="sec-excerpt">
-    <h2 class="section"><span class="secnum">1</span>Excerpt</h2>
-    <div class="excerpt-wrap">
-      <aside class="marginnote" id="marginnote" aria-live="off">
-        <span id="clock"></span><br><span id="live-wpm"></span>
-      </aside>
-      <p class="placeholder" id="placeholder">Choose a topic in the abstract above to begin, or press
-        <kbd>Tab</kbd> then <kbd>Enter</kbd> for a random excerpt.</p>
-      <div class="typing" id="typing" tabindex="0" hidden></div>
-      <input id="capture" class="capture" type="text" autocapitalize="off" autocomplete="off"
-             autocorrect="off" spellcheck="false" aria-label="Typing input">
-      <p class="hint" id="hint" hidden>Begin typing to start the clock. Press <kbd>Esc</kbd> to restart,
-        or <kbd>Tab</kbd> then <kbd>Enter</kbd> for a new random excerpt.</p>
-    </div>
-  </section>
+  <section id="sec-results" aria-label="Results" hidden>
+    <p class="headline"><span id="hl-wpm"></span> wpm <span class="sep">&middot;</span> <span id="hl-acc"></span>% accuracy</p>
+    <p class="best" id="best"></p>
 
-  <section id="sec-results" hidden>
-    <h2 class="section"><span class="secnum">2</span>Results</h2>
-    <p class="indent" id="summary"></p>
-
-    <figure class="table">
-      <figcaption><span class="label">Table 1:</span> Summary statistics</figcaption>
-      <table class="booktabs">
-        <thead><tr><th>Measure</th><th class="r">Value</th></tr></thead>
-        <tbody id="stats-body"></tbody>
-      </table>
-    </figure>
+    <table class="booktabs plain">
+      <tbody id="stats-body"></tbody>
+    </table>
 
     <figure class="plot">
       <div class="plot-area">
         <canvas id="chart" aria-label="Typing speed over time"></canvas>
       </div>
       <div class="legend" id="legend"></div>
-      <figcaption><span class="label">Figure 1:</span> Typing speed over time.</figcaption>
     </figure>
 
     <p class="actions">
       <button type="button" class="sc-link" id="btn-retry">retry</button> &middot;
       <button type="button" class="sc-link" id="btn-new">new excerpt</button> &middot;
-      <button type="button" class="sc-link" id="btn-random-again">random article</button> &middot;
-      <button type="button" class="sc-link" id="btn-topic">new topic</button> &middot;
-      <a class="sc-link" href="history.html">history</a>
+      <button type="button" class="sc-link" id="btn-random-again">random</button> &middot;
+      <button type="button" class="sc-link" id="btn-topic">new topic</button>
     </p>
   </section>
 
   <footer class="footnotes">
-    <p><sup>1</sup> <span id="footnote">Text is drawn from English Wikipedia and is available under the
-      <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> licence.</span></p>
+    <p id="source">Excerpts from English Wikipedia,
+      <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
   </footer>
   <div class="pageno">1</div>
 </main>

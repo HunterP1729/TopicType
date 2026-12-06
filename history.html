@@ -14,66 +14,47 @@
     <span><a class="sc-link" href="./">test</a> &middot; <span class="sc-current" aria-current="page">history</span></span>
   </nav>
 
-  <header class="titleblock">
-    <h1>Practice History</h1>
-    <p class="author">TopicType</p>
-    <p class="date" id="date"></p>
+  <header class="titleblock compact">
+    <h1>History</h1>
   </header>
 
-  <section class="abstract">
-    <h2>Abstract</h2>
-    <p id="abstract">Loading history&hellip;</p>
-  </section>
+  <p class="status" id="empty">Loading&hellip;</p>
 
   <div id="content" hidden>
-    <section>
-      <h2 class="section"><span class="secnum">1</span>Performance</h2>
-      <figure class="table">
-        <figcaption><span class="label">Table 1:</span> Overall statistics</figcaption>
-        <table class="booktabs">
-          <thead><tr><th>Measure</th><th class="r">Value</th></tr></thead>
-          <tbody id="summary-body"></tbody>
-        </table>
+    <table class="booktabs plain">
+      <tbody id="summary-body"></tbody>
+    </table>
+
+    <div id="figures">
+      <figure class="plot">
+        <div class="plot-area"><canvas id="chart-speed" aria-label="Net speed per test"></canvas></div>
+        <div class="legend" id="legend-speed"></div>
       </figure>
-
-      <div id="figures">
-        <figure class="plot">
-          <div class="plot-area"><canvas id="chart-speed" aria-label="Net speed per test"></canvas></div>
-          <div class="legend" id="legend-speed"></div>
-          <figcaption><span class="label">Figure 1:</span> Net speed per test, with a five-test moving average.</figcaption>
-        </figure>
-        <figure class="plot">
-          <div class="plot-area short"><canvas id="chart-accuracy" aria-label="Accuracy per test"></canvas></div>
-          <div class="legend" id="legend-accuracy"></div>
-          <figcaption><span class="label">Figure 2:</span> Accuracy per test.</figcaption>
-        </figure>
-      </div>
-      <p class="indent" id="figures-note" hidden><em>Figures appear once at least two tests are recorded.</em></p>
-    </section>
+      <figure class="plot">
+        <div class="plot-area short"><canvas id="chart-accuracy" aria-label="Accuracy per test"></canvas></div>
+        <div class="legend" id="legend-accuracy"></div>
+      </figure>
+    </div>
 
     <section>
-      <h2 class="section"><span class="secnum">2</span>Articles Read</h2>
+      <h2 class="section">Articles</h2>
       <div id="articles"></div>
     </section>
 
     <section>
-      <h2 class="section"><span class="secnum">3</span>Test Log</h2>
-      <figure class="table">
-        <figcaption><span class="label">Table 2:</span> Every recorded test, most recent first</figcaption>
-        <div class="table-scroll">
-          <table class="booktabs log">
-            <thead><tr><th>Date</th><th>Article</th><th>Length</th><th class="r">Net wpm</th><th class="r">Acc. (%)</th><th class="r">Errors</th></tr></thead>
-            <tbody id="log-body"></tbody>
-          </table>
-        </div>
-      </figure>
+      <h2 class="section">Log</h2>
+      <div class="table-scroll">
+        <table class="booktabs log">
+          <thead><tr><th>Date</th><th>Article</th><th>Length</th><th class="r">wpm</th><th class="r">Acc. %</th><th class="r">Errors</th></tr></thead>
+          <tbody id="log-body"></tbody>
+        </table>
+      </div>
     </section>
   </div>
 
   <section>
-    <h2 class="section unnumbered">Appendix: Data</h2>
-    <p class="indent">History is kept only in this browser, on this device. Clearing site data erases it.
-      Export a copy to keep a backup or to move it to another browser.</p>
+    <h2 class="section">Data</h2>
+    <p>Stored only in this browser. Export a copy to back it up or move it.</p>
     <p class="actions">
       <button type="button" class="sc-link" id="btn-export">export</button> &middot;
       <button type="button" class="sc-link" id="btn-import">import</button> &middot;
@@ -84,8 +65,8 @@
   </section>
 
   <footer class="footnotes">
-    <p>Article synopses are drawn from English Wikipedia and are available under the
-      <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> licence.</p>
+    <p>Synopses from English Wikipedia,
+      <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
   </footer>
   <div class="pageno">2</div>
 </main>

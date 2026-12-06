@@ -21,11 +21,12 @@ import * as wiki from "./wiki.js";
   const settings = Object.assign({ mode: "words", words: 100, seconds: 60 }, store.get("settings", {}));
 
   const el = {
-    setup: $("setup"), topic: $("topic"), mode: $("mode"), length: $("length"), range: $("length-range"),
+    setup: $("setup"), topic: $("topic"), mode: $("mode"), length: $("length"),
     rangeNote: $("range-note"), status: $("status"), results: $("results"),
     placeholder: $("placeholder"), typing: $("typing"), capture: $("capture"), hint: $("hint"),
-    clock: $("clock"), liveWpm: $("live-wpm"), secResults: $("sec-results"), summary: $("summary"),
-    statsBody: $("stats-body"), legend: $("legend"), footnote: $("footnote"),
+    clock: $("clock"), liveWpm: $("live-wpm"), secResults: $("sec-results"),
+    hlWpm: $("hl-wpm"), hlAcc: $("hl-acc"), best: $("best"),
+    statsBody: $("stats-body"), legend: $("legend"), source: $("source"),
   };
 
   let article = null;   // { title, url, description, synopsis, text, words, truncated }
@@ -35,16 +36,11 @@ import * as wiki from "./wiki.js";
 
   // ---------------------------------------------------------------- setup form
 
-  $("date").textContent = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-
   function applyMode() {
     const lim = LIMITS[settings.mode];
-    for (const input of [el.length, el.range]) {
-      input.min = lim.min; input.max = lim.max; input.step = lim.step;
-      input.value = settings[settings.mode];
-    }
+    Object.assign(el.length, { min: lim.min, max: lim.max, step: lim.step, value: settings[settings.mode] });
     el.mode.value = settings.mode;
-    el.rangeNote.innerHTML = `<span>${lim.min} ${settings.mode}</span><span>${lim.max} ${settings.mode}</span>`;
+    el.rangeNote.textContent = `(${lim.min}-${lim.max})`;
   }
 
   function setLength(value) {
@@ -52,7 +48,6 @@ import * as wiki from "./wiki.js";
     const n = Math.max(lim.min, Math.min(lim.max, Math.round(Number(value) || lim.min)));
     settings[settings.mode] = n;
     el.length.value = n;
-    el.range.value = n;
     store.set("settings", settings);
   }
 
@@ -67,8 +62,6 @@ import * as wiki from "./wiki.js";
     applyMode();
     lengthCommitted();
   });
-  el.range.addEventListener("input", () => setLength(el.range.value));
-  el.range.addEventListener("change", lengthCommitted);
   el.length.addEventListener("change", () => { setLength(el.length.value); lengthCommitted(); });
 
   // Grow the topic field with its text so long article titles aren't clipped.
@@ -206,18 +199,12 @@ import * as wiki from "./wiki.js";
     if (random) { el.topic.value = article.title; fitTopic(); }
     el.results.hidden = true;
     document.title = `TopicType — ${article.title}`;
-    el.footnote.innerHTML = "";
-    el.footnote.append(
-      "Text from the Wikipedia article “", link(article.url, article.title), "” (",
-      Object.assign(document.createElement("span"), { className: "url", textContent: decodeURI(article.url) }),
-      "), licensed under ", link("https://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0"),
-      `. Retrieved ${$("date").textContent}; lightly normalized for typing.`,
+    el.source.replaceChildren(
+      "Source: ", link(article.url, article.title), ", Wikipedia, ",
+      link("https://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0"), ".",
     );
-    let note = random
-      ? `A random excerpt of ${article.words} words from “${article.title}”.`
-      : `An excerpt of ${article.words} words.`;
-    if (article.truncated) note = `The article is short, so the whole of it (${article.words} words) is used.`;
-    setStatus(note);
+    const length = article.truncated ? `whole article, ${article.words} words` : `${article.words} words`;
+    setStatus(`${random ? "Random: " : ""}${article.title} · ${length}`);
     prepareTest();
   }
 
@@ -442,28 +429,15 @@ import * as wiki from "./wiki.js";
 
   function renderResults(stats, prior) {
     const best = prior.length ? Math.max(...prior.map((t) => t.net)) : null;
-    const net = Math.round(stats.net);
-    let sentence = "";
-    if (best !== null) {
-      sentence = stats.net > best
-        ? " This is the subject’s best result to date."
-        : ` The subject’s best result to date is ${Math.round(best)} wpm.`;
-    }
-    el.summary.innerHTML = "";
-    el.summary.append(
-      `The subject transcribed ${stats.wordsCorrect} words of the article on `,
-      Object.assign(document.createElement("em"), { textContent: article.title }),
-      ` in ${stats.seconds.toFixed(1)} s, a net speed of ${net} words per minute at `
-        + `${stats.accuracy.toFixed(1)}% accuracy (Table 1). Figure 1 traces speed over the course of the test.`
-        + sentence,
-    );
+    el.hlWpm.textContent = Math.round(stats.net);
+    el.hlAcc.textContent = stats.accuracy.toFixed(1);
+    el.best.textContent = best === null ? ""
+      : stats.net > best ? "New personal best" : `Personal best ${Math.round(best)} wpm`;
 
     const rows = [
-      ["Net speed (wpm)", stats.net.toFixed(1)],
-      ["Raw speed (wpm)", stats.raw.toFixed(1)],
-      ["Accuracy (%)", stats.accuracy.toFixed(1)],
+      ["Raw speed", `${stats.raw.toFixed(1)} wpm`],
       ["Errors", stats.errors],
-      ["Duration (s)", stats.seconds.toFixed(1)],
+      ["Time", `${stats.seconds.toFixed(1)} s`],
       ["Words correct", `${stats.wordsCorrect} / ${stats.wordsAttempted}`],
       ["Characters correct", `${stats.correct} / ${stats.typed}`],
     ];

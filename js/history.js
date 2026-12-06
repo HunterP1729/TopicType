@@ -3,13 +3,10 @@ import { byArticle, exportData, formatDuration, movingAverage, parseImport, summ
 import { addTests, allTests, clearTests } from "./store.js";
 
 const $ = (id) => document.getElementById(id);
-const longDate = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 const shortDate = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
 const charts = [];
 let tests = [];
-
-$("date").textContent = longDate(new Date().toISOString());
 
 function h(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
@@ -26,7 +23,7 @@ async function load() {
   try {
     tests = await allTests();
   } catch (err) {
-    $("abstract").textContent = `History is unavailable in this browser (${err.message}).`;
+    $("empty").textContent = `History is unavailable in this browser (${err.message}).`;
     return;
   }
   render();
@@ -35,25 +32,11 @@ async function load() {
 function render() {
   const s = summarize(tests);
   $("content").hidden = !s;
+  $("empty").hidden = !!s;
   if (!s) {
-    $("abstract").replaceChildren(
-      "No tests have been recorded in this browser yet. ",
-      h("a", { href: "./", textContent: "Take a test" }),
-      " and it will appear here.",
-    );
+    $("empty").replaceChildren("No tests yet. ", h("a", { href: "./", textContent: "Take one" }), ".");
     return;
   }
-
-  const span = s.first.slice(0, 10) === s.last.slice(0, 10)
-    ? `on ${longDate(s.first)}`
-    : `between ${longDate(s.first)} and ${longDate(s.last)}`;
-  $("abstract").textContent =
-    `This report covers ${s.count} typing test${s.count === 1 ? "" : "s"} taken ${span}, `
-    + `totalling ${formatDuration(s.seconds)} of typing across ${s.articles} Wikipedia article${s.articles === 1 ? "" : "s"}. `
-    + `Mean net speed was ${Math.round(s.meanNet)} wpm (best ${Math.round(s.bestNet)} wpm) `
-    + `at ${s.meanAccuracy.toFixed(1)}% accuracy`
-    + (s.count > s.recentN ? `; over the most recent ${s.recentN} tests it was ${Math.round(s.recentNet)} wpm.` : ".");
-
   renderSummary(s);
   renderCharts();
   renderArticles();
@@ -62,14 +45,14 @@ function render() {
 
 function renderSummary(s) {
   const rows = [
-    ["Tests taken", s.count],
-    ["Time spent typing", formatDuration(s.seconds)],
+    ["Tests", s.count],
+    ["Time typing", formatDuration(s.seconds)],
     ["Words typed", s.words.toLocaleString("en-US")],
-    ["Articles read", s.articles],
-    ["Mean net speed (wpm)", s.meanNet.toFixed(1)],
-    [`Mean of last ${s.recentN} (wpm)`, s.recentNet.toFixed(1)],
-    ["Best net speed (wpm)", s.bestNet.toFixed(1)],
-    ["Mean accuracy (%)", s.meanAccuracy.toFixed(1)],
+    ["Articles", s.articles],
+    ["Average speed", `${s.meanNet.toFixed(1)} wpm`],
+    [`Last ${s.recentN} tests`, `${s.recentNet.toFixed(1)} wpm`],
+    ["Best speed", `${s.bestNet.toFixed(1)} wpm`],
+    ["Average accuracy", `${s.meanAccuracy.toFixed(1)}%`],
   ];
   $("summary-body").replaceChildren(...rows.map(([k, v]) =>
     h("tr", {}, h("td", { textContent: k }), h("td", { className: "r", textContent: String(v) }))));
@@ -79,7 +62,6 @@ function renderCharts() {
   charts.splice(0).forEach((c) => c.destroy());
   const enough = tests.length >= 2;
   $("figures").hidden = !enough;
-  $("figures-note").hidden = enough;
   if (!enough) return;
 
   applyChartDefaults();
@@ -135,21 +117,20 @@ function renderCharts() {
 
 function renderArticles() {
   const articles = byArticle(tests);
-  $("articles").replaceChildren(...articles.map((a, i) => {
+  $("articles").replaceChildren(...articles.map((a) => {
     const heading = h("h3", { className: "subsection" },
-      h("span", { className: "secnum", textContent: `2.${i + 1}` }),
       h("a", { href: a.url, target: "_blank", rel: "noopener", textContent: a.title }));
 
     const synopsis = h("p", { className: "indent" });
     if (a.description) synopsis.append(h("em", { textContent: capitalize(a.description) + "." }), " ");
     synopsis.append(a.synopsis || "");
 
-    const facts = h("p", { className: "indent facts", textContent:
-      `Typed ${a.count} time${a.count === 1 ? "" : "s"} (${a.words.toLocaleString("en-US")} words), `
-      + `most recently on ${longDate(a.last)}, at a mean net speed of ${Math.round(a.meanNet)} wpm.` });
+    const facts = h("p", { className: "facts", textContent:
+      `${a.count} test${a.count === 1 ? "" : "s"} · ${a.words.toLocaleString("en-US")} words · `
+      + `${Math.round(a.meanNet)} wpm avg · last ${shortDate(a.last)}` });
 
     const excerpts = h("details", { className: "excerpts" },
-      h("summary", { className: "sc-link", textContent: `excerpts typed (${a.excerpts.length})` }),
+      h("summary", { className: "sc-link", textContent: `excerpts (${a.excerpts.length})` }),
       ...a.excerpts.map((text) => h("blockquote", { className: "quote", textContent: text })));
 
     return h("article", { className: "article-entry" }, heading, synopsis, facts, excerpts);

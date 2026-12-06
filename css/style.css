@@ -72,17 +72,15 @@ kbd { font-family: var(--mono); font-size: .9em; }
 a.sc-link { text-decoration: none; }
 a.sc-link:hover { text-decoration: underline; }
 
-/* ---- Title block ---------------------------------------------------- */
-.titleblock { text-align: center; margin-bottom: 2.2em; }
-.titleblock h1 { font-size: 1.72em; font-weight: 400; line-height: 1.25; margin: 0 0 .9em; }
-.titleblock .author { font-size: 1.2em; margin: 0 0 .5em; }
-.titleblock .date { font-size: 1.2em; margin: 0; }
-sup { font-size: .68em; line-height: 0; }
+/* ---- Title & controls ----------------------------------------------- */
+.titleblock { text-align: center; margin-bottom: 1.6em; }
+.titleblock h1 { font-size: 1.72em; font-weight: 400; line-height: 1.25; margin: 0; }
+.titleblock.compact { margin-bottom: 1.1em; }
 
-/* ---- Abstract ------------------------------------------------------- */
-.abstract { margin: 0 0.5in 2em; font-size: .92em; }
-.abstract h2 { font-size: 1em; font-weight: 700; text-align: center; margin: 0 0 .5em; }
-.abstract p { text-align: justify; hyphens: auto; margin: 0; text-indent: 1.5em; }
+.controls { text-align: center; margin: 0 0 .4em; }
+.controls-row { margin: 0 0 .35em; }
+.controls-row.small { font-size: .88em; }
+.muted { color: var(--ink-soft); }
 
 .inline-field {
   font: inherit;
@@ -117,26 +115,8 @@ select.inline-field { appearance: none; -webkit-appearance: none; cursor: pointe
 .sc-link:hover { text-decoration: underline; }
 .sc-link:focus-visible { outline: 1px dotted var(--ink); outline-offset: 2px; }
 
-.range {
-  display: block;
-  width: 100%;
-  margin: 1em 0 .1em;
-  -webkit-appearance: none;
-  appearance: none;
-  background: transparent;
-  height: 16px;
-}
-.range::-webkit-slider-runnable-track { height: 1px; background: var(--ink); }
-.range::-moz-range-track { height: 1px; background: var(--ink); }
-.range::-webkit-slider-thumb {
-  -webkit-appearance: none; width: 9px; height: 9px; margin-top: -4px;
-  background: var(--paper); border: 1px solid var(--ink); border-radius: 50%; cursor: pointer;
-}
-.range::-moz-range-thumb { width: 8px; height: 8px; background: var(--paper); border: 1px solid var(--ink); border-radius: 50%; }
-.abstract p.range-note { text-indent: 0; display: flex; justify-content: space-between; font-size: .85em; color: var(--ink-soft); }
-
-.abstract p.status { text-indent: 0; margin-top: .8em; font-style: italic; color: var(--ink-soft); min-height: 1.45em; }
-.abstract p.status.error { color: var(--error); }
+p.status { text-align: center; font-style: italic; color: var(--ink-soft); font-size: .9em; min-height: 1.45em; margin: 0 0 1.6em; }
+p.status.error { color: var(--error); }
 
 .results-list { list-style: none; counter-reset: item; padding: 0; margin: .4em 0 0; }
 .results-list li { counter-increment: item; position: relative; padding-left: 2.2em; margin: .35em 0; text-align: justify; }
@@ -147,9 +127,7 @@ select.inline-field { appearance: none; -webkit-appearance: none; cursor: pointe
 
 /* ---- Sections ------------------------------------------------------- */
 h2.section { font-size: 1.4em; font-weight: 700; margin: 1.6em 0 .7em; }
-h2.section .secnum { display: inline-block; min-width: 1.6em; }
 h3.subsection { font-size: 1.15em; font-weight: 700; margin: 1.3em 0 .45em; }
-h3.subsection .secnum { display: inline-block; min-width: 2.4em; }
 h3.subsection a { color: inherit; }
 h3.subsection a:hover { color: var(--link); }
 p.indent { text-indent: 1.5em; text-align: justify; hyphens: auto; margin: 0 0 1em; }
@@ -167,18 +145,18 @@ p.indent { text-indent: 1.5em; text-align: justify; hyphens: auto; margin: 0 0 1
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
 }
-.placeholder { font-style: italic; color: var(--ink-soft); text-indent: 1.5em; }
+.placeholder { font-style: italic; color: var(--ink-soft); text-align: center; margin: 2.5em 0; }
 
 .typing {
   text-align: justify;
   text-indent: 1.5em;
   hyphens: none;
-  font-size: 1.12em;
-  line-height: 1.7;
+  font-size: 1.4em;
+  line-height: 1.75;
   color: var(--untyped);
   outline: none;
   cursor: text;
-  max-height: 14em;
+  max-height: calc(1.75em * 6);
   overflow-y: auto;
   scrollbar-width: none;
 }
@@ -209,14 +187,16 @@ p.indent { text-indent: 1.5em; text-align: justify; hyphens: auto; margin: 0 0 1
 
 /* Off-screen but focusable, so keyboards (incl. mobile) have a target. */
 .capture { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; pointer-events: none; }
-.hint { font-size: .82em; color: var(--ink-soft); font-style: italic; text-align: center; margin: .8em 0 0; }
+.hint { font-size: .8em; color: var(--ink-soft); text-align: center; margin: 1.2em 0 0; }
+.hint kbd { font-size: .95em; }
 
 /* ---- Results -------------------------------------------------------- */
+#sec-results { margin-top: 2.2em; }
+.headline { text-align: center; font-size: 1.7em; margin: 0; font-variant-numeric: tabular-nums; }
+.headline .sep { color: var(--ink-soft); margin: 0 .2em; }
+.best { text-align: center; font-style: italic; color: var(--ink-soft); font-size: .9em; min-height: 1.45em; margin: .2em 0 1.2em; }
+table.booktabs.plain tbody tr:first-child td { border-top: 1.6px solid var(--rule); }
 figure { margin: 1.6em 0; }
-figcaption { font-size: .92em; text-align: center; }
-figcaption .label { font-weight: 400; }
-figure.table figcaption { margin-bottom: .55em; }
-figure.plot figcaption { margin-top: .55em; }
 
 table.booktabs {
   margin: 0 auto;
@@ -254,7 +234,7 @@ p.status.centered.error { color: var(--error); }
 
 /* ---- History page --------------------------------------------------- */
 .plot-area.short { height: 220px; }
-.article-entry p.facts { font-size: .92em; color: var(--ink-soft); }
+.article-entry p.facts { font-size: .88em; color: var(--ink-soft); margin: 0 0 .5em; }
 details.excerpts { margin: 0 0 .4em 1.5em; }
 details.excerpts summary { display: inline-block; list-style: none; cursor: pointer; }
 details.excerpts summary::-webkit-details-marker { display: none; }
@@ -269,8 +249,7 @@ table.booktabs.log td:nth-child(2) { white-space: normal; min-width: 10em; }
 /* ---- Footnotes & folio --------------------------------------------- */
 .footnotes { margin-top: 3em; font-size: .8em; line-height: 1.4; }
 .footnotes::before { content: ""; display: block; width: 2in; border-top: .8px solid var(--ink); margin-bottom: .5em; }
-.footnotes p { margin: 0; text-indent: 1em; text-align: justify; }
-.footnotes .url { font-family: var(--mono); font-size: .95em; word-break: break-all; }
+.footnotes p { margin: 0; }
 .pageno { position: absolute; left: 0; right: 0; bottom: .45in; text-align: center; font-size: .95em; }
 
 /* ---- Narrow screens ------------------------------------------------- */
@@ -282,7 +261,6 @@ table.booktabs.log td:nth-child(2) { white-space: normal; min-width: 10em; }
 @media (max-width: 760px) {
   body { padding: 0; font-size: 16px; }
   .page { min-height: 100vh; padding: 40px 16px 72px; box-shadow: none; }
-  .abstract { margin: 0 0 1.6em; }
   .titleblock h1 { font-size: 1.45em; }
   .plot-area { height: 240px; }
   .typing { text-align: left; font-size: 1.05em; }
