@@ -1,11 +1,11 @@
-import { LIMITS, pickExcerpt, targetWords } from "./excerpt.js";
+import { LIMITS, pickExcerpt, splitSentences, targetWords } from "./excerpt.js";
+import { GREY, INK, RED, applyChartDefaults, axis, crossSample, lineSample, pgfFrame, tooltip } from "./plot.js";
+import { allTests, saveTest } from "./store.js";
 import { cleanExtract } from "./textclean.js";
 import * as wiki from "./wiki.js";
 
 (() => {
   const $ = (id) => document.getElementById(id);
-  const INK = "#111", GREY = "#777", RED = "#b3261e";
-  const SERIF = getComputedStyle(document.documentElement).getPropertyValue("--serif").trim();
 
   // localStorage is a convenience only; every access may throw (private mode, blocked storage).
   const store = {
@@ -28,7 +28,7 @@ import * as wiki from "./wiki.js";
     statsBody: $("stats-body"), legend: $("legend"), footnote: $("footnote"),
   };
 
-  let article = null;   // { title, url, text, words, truncated }
+  let article = null;   // { title, url, description, synopsis, text, words, truncated }
   let test = null;      // state of the current attempt
   let spans = [];
   let chart = null;
@@ -121,12 +121,20 @@ import * as wiki from "./wiki.js";
       setStatus(err.message, true);
       return;
     }
-    const excerpt = pickExcerpt(cleanExtract(page.extract), target);
+    const paragraphs = cleanExtract(page.extract);
+    const excerpt = pickExcerpt(paragraphs, target);
     if (!excerpt.text) {
       setStatus(`“${page.title}” has no usable prose. Try another article.`, true);
       return;
     }
-    article = { title: page.title, url: wiki.articleUrl(page.title), ...excerpt };
+    article = {
+      title: page.title,
+      url: wiki.articleUrl(page.title),
+      description: page.description,
+      // The opening of the lead section doubles as a synopsis on the history page.
+      synopsis: splitSentences(paragraphs[0] ?? "").slice(0, 2).join(" "),
+      ...excerpt,
+    };
     el.results.hidden = true;
     document.title = `TopicType — ${article.title}`;
     el.footnote.innerHTML = "";
@@ -287,7 +295,24 @@ import * as wiki from "./wiki.js";
     el.clock.textContent = `${(durMs / 1000).toFixed(1)} s`;
     const stats = computeStats(test, durMs);
     el.liveWpm.textContent = `${Math.round(stats.net)} wpm`;
-    renderResults(stats);
+    record(stats);
+  }
+
+  // Save the finished test, comparing against earlier ones for the personal-best note.
+  async function record(stats) {
+    let prior = [];
+    try { prior = await allTests(); } catch { /* history unavailable; still show results */ }
+    renderResults(stats, prior);
+    const { title, url, description, synopsis } = article;
+    const { net, raw, accuracy, errors, seconds, wordsCorrect, wordsAttempted } = stats;
+    saveTest({
+      date: new Date().toISOString(),
+      mode: test.mode,
+      length: test.mode === "words" ? settings.words : test.seconds,
+      article: { title, url, description, synopsis },
+      text: test.text,
+      net, raw, accuracy, errors, seconds, wordsCorrect, wordsAttempted,
+    }).catch((err) => console.warn("Could not save to history:", err));
   }
 
   function computeStats(t, durMs) {
@@ -344,15 +369,15 @@ import * as wiki from "./wiki.js";
     };
   }
 
-  function renderResults(stats) {
-    const best = store.get("best", null);
-    const isBest = !best || stats.net > best.wpm;
-    if (isBest) store.set("best", { wpm: stats.net, title: article.title });
-
+  function renderResults(stats, prior) {
+    const best = prior.length ? Math.max(...prior.map((t) => t.net)) : null;
     const net = Math.round(stats.net);
-    const sentence = isBest
-      ? (best ? " This is the subject’s best result to date." : "")
-      : ` The subject’s best result to date is ${Math.round(best.wpm)} wpm.`;
+    let sentence = "";
+    if (best !== null) {
+      sentence = stats.net > best
+        ? " This is the subject’s best result to date."
+        : ` The subject’s best result to date is ${Math.round(best)} wpm.`;
+    }
     el.summary.innerHTML = "";
     el.summary.append(
       `The subject transcribed ${stats.wordsCorrect} words of the article on `,
@@ -384,46 +409,11 @@ import * as wiki from "./wiki.js";
     el.secResults.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  // ---------------------------------------------------------------- pgfplots-style chart
-
-  // Closed axis box with short inward ticks on all four sides, as pgfplots draws by default.
-  const pgfFrame = {
-    id: "pgfFrame",
-    afterDraw(c) {
-      const { ctx, chartArea: a, scales } = c;
-      const tick = 4;
-      ctx.save();
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 0.8;
-      ctx.strokeRect(a.left, a.top, a.right - a.left, a.bottom - a.top);
-      ctx.beginPath();
-      scales.x.ticks.forEach((t) => {
-        const px = scales.x.getPixelForValue(t.value);
-        ctx.moveTo(px, a.bottom); ctx.lineTo(px, a.bottom - tick);
-        ctx.moveTo(px, a.top); ctx.lineTo(px, a.top + tick);
-      });
-      scales.y.ticks.forEach((t) => {
-        const py = scales.y.getPixelForValue(t.value);
-        ctx.moveTo(a.left, py); ctx.lineTo(a.left + tick, py);
-        ctx.moveTo(a.right, py); ctx.lineTo(a.right - tick, py);
-      });
-      ctx.stroke();
-      ctx.restore();
-    },
-  };
+  // ---------------------------------------------------------------- chart
 
   function drawChart(stats) {
     const { smooth, cumulative, errors } = stats.series;
-    Chart.defaults.font.family = SERIF;
-    Chart.defaults.font.size = 13;
-    Chart.defaults.color = INK;
-
-    const axis = (title) => ({
-      title: { display: true, text: title, font: { size: 14 } },
-      grid: { display: false },
-      border: { display: false },
-      ticks: { padding: 6, color: INK, includeBounds: false },
-    });
+    applyChartDefaults();
 
     if (chart) chart.destroy();
     chart = new Chart(document.getElementById("chart"), {
@@ -447,16 +437,12 @@ import * as wiki from "./wiki.js";
         interaction: { mode: "nearest", axis: "x", intersect: false },
         plugins: {
           legend: { display: false },
-          tooltip: {
-            backgroundColor: "#fffffe", borderColor: INK, borderWidth: 0.8, cornerRadius: 0,
-            titleColor: INK, bodyColor: INK, titleFont: { weight: "400" }, displayColors: false,
-            callbacks: {
-              title: (items) => `t = ${items[0].parsed.x.toFixed(1)} s`,
-              label: (item) => item.dataset.label === "Errors"
-                ? `${item.raw.count} error${item.raw.count > 1 ? "s" : ""}`
-                : `${item.dataset.label}: ${Math.round(item.parsed.y)}`,
-            },
-          },
+          tooltip: tooltip({
+            title: (items) => `t = ${items[0].parsed.x.toFixed(1)} s`,
+            label: (item) => item.dataset.label === "Errors"
+              ? `${item.raw.count} error${item.raw.count > 1 ? "s" : ""}`
+              : `${item.dataset.label}: ${Math.round(item.parsed.y)}`,
+          }),
         },
         scales: {
           x: { ...axis("Time (s)"), type: "linear", min: 0, max: Math.ceil(stats.seconds) },
@@ -466,13 +452,10 @@ import * as wiki from "./wiki.js";
       plugins: [pgfFrame],
     });
 
-    const sample = (stroke, dash) =>
-      `<svg width="26" height="8" aria-hidden="true"><line x1="0" y1="4" x2="26" y2="4" stroke="${stroke}" stroke-width="1.4" ${dash ? 'stroke-dasharray="4 3"' : ""}/></svg>`;
-    const cross = `<svg width="26" height="8" aria-hidden="true"><path d="M10 1 L16 7 M16 1 L10 7" stroke="${RED}" stroke-width="1.3"/></svg>`;
     el.legend.innerHTML =
-      `<div class="row">${sample(INK)}Net wpm (cumulative)</div>`
-      + `<div class="row">${sample(GREY, true)}Raw wpm (per second)</div>`
-      + (errors.length ? `<div class="row">${cross}Errors</div>` : "");
+      `<div class="row">${lineSample(INK)}Net wpm (cumulative)</div>`
+      + `<div class="row">${lineSample(GREY, true)}Raw wpm (per second)</div>`
+      + (errors.length ? `<div class="row">${crossSample()}Errors</div>` : "");
   }
 
   // ---------------------------------------------------------------- actions

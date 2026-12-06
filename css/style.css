@@ -54,6 +54,24 @@ em { font-style: italic; }
 kbd { font-family: var(--mono); font-size: .9em; }
 [hidden] { display: none !important; }
 
+/* ---- Running head (fancyhdr-style) ----------------------------------- */
+.runhead {
+  position: absolute;
+  top: .5in;
+  left: 1in;
+  right: 1in;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 3px;
+  border-bottom: .5px solid var(--ink);
+  font-size: .85em;
+}
+.runhead-title { font-style: italic; }
+.sc-current { font-variant: small-caps; letter-spacing: .03em; }
+a.sc-link { text-decoration: none; }
+a.sc-link:hover { text-decoration: underline; }
+
 /* ---- Title block ---------------------------------------------------- */
 .titleblock { text-align: center; margin-bottom: 2.2em; }
 .titleblock h1 { font-size: 1.72em; font-weight: 400; line-height: 1.25; margin: 0 0 .9em; }
@@ -130,6 +148,10 @@ select.inline-field { appearance: none; -webkit-appearance: none; cursor: pointe
 /* ---- Sections ------------------------------------------------------- */
 h2.section { font-size: 1.4em; font-weight: 700; margin: 1.6em 0 .7em; }
 h2.section .secnum { display: inline-block; min-width: 1.6em; }
+h3.subsection { font-size: 1.15em; font-weight: 700; margin: 1.3em 0 .45em; }
+h3.subsection .secnum { display: inline-block; min-width: 2.4em; }
+h3.subsection a { color: inherit; }
+h3.subsection a:hover { color: var(--link); }
 p.indent { text-indent: 1.5em; text-align: justify; hyphens: auto; margin: 0 0 1em; }
 
 /* ---- Excerpt / typing ----------------------------------------------- */
@@ -227,6 +249,22 @@ table.booktabs tbody tr:last-child td { border-bottom: 1.6px solid var(--rule); 
 .legend svg { flex: none; }
 
 .actions { text-align: center; margin: 1.4em 0 0; }
+p.status.centered { text-align: center; font-style: italic; color: var(--ink-soft); min-height: 1.45em; margin: .6em 0 0; }
+p.status.centered.error { color: var(--error); }
+
+/* ---- History page --------------------------------------------------- */
+.plot-area.short { height: 220px; }
+.article-entry p.facts { font-size: .92em; color: var(--ink-soft); }
+details.excerpts { margin: 0 0 .4em 1.5em; }
+details.excerpts summary { display: inline-block; list-style: none; cursor: pointer; }
+details.excerpts summary::-webkit-details-marker { display: none; }
+details.excerpts summary::before { content: "▸ "; }
+details.excerpts[open] summary::before { content: "▾ "; }
+blockquote.quote { margin: .6em 2em; font-size: .92em; text-align: justify; hyphens: auto; }
+.table-scroll { overflow-x: auto; }
+table.booktabs.log { font-size: .88em; }
+table.booktabs.log td, table.booktabs.log th { padding-left: .6em; padding-right: .6em; white-space: nowrap; }
+table.booktabs.log td:nth-child(2) { white-space: normal; min-width: 10em; }
 
 /* ---- Footnotes & folio --------------------------------------------- */
 .footnotes { margin-top: 3em; font-size: .8em; line-height: 1.4; }
@@ -249,4 +287,7 @@ table.booktabs tbody tr:last-child td { border-bottom: 1.6px solid var(--rule); 
   .plot-area { height: 240px; }
   .typing { text-align: left; font-size: 1.05em; }
   .pageno { bottom: 24px; }
+  .runhead { top: 14px; left: 16px; right: 16px; }
+  .page { padding-top: 64px; }
+  blockquote.quote { margin: .6em .8em; }
 }

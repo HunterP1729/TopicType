@@ -12,7 +12,13 @@ your speed over the test. The page is styled like a LaTeX paper.
   - Accuracy, where errors you fixed still count against you.
   - Errors, words correct and characters correct.
   - A chart of speed over time with errors marked.
-- Esc restarts. Your settings and personal best are saved in your browser.
+- Esc restarts.
+- **History page:** every finished test is saved in your browser. The page shows:
+  - overall statistics, and speed and accuracy trends;
+  - a log of every test;
+  - a synopsis of each article you've typed, with the excerpts you typed.
+  
+  History never leaves your device. Use **Export** and **Import** to back it up or move it.
 
 ## How it works
 
@@ -24,6 +30,10 @@ It's a static site with no build step and no server. The browser calls the Wikip
 | `js/textclean.js` | Removes headings and reference sections. Converts quotes, dashes and accents to ASCII so every character can be typed on a US keyboard. |
 | `js/excerpt.js` | Picks a run of whole sentences that starts at a paragraph and is close to the target length. Lead paragraphs are favoured. Time mode sizes the text at 2.5 words/s. |
 | `js/app.js` | Typing engine, stats and chart. |
+| `js/store.js` | Saves test history in IndexedDB. |
+| `js/records.js` | History summaries, article synopses and export/import (pure functions). |
+| `js/history.js` | The history page (`history.html`). |
+| `js/plot.js` | Shared pgfplots-style Chart.js setup. |
 
 Net WPM = correct characters / 5 / minutes. Raw WPM counts every keystroke.
 

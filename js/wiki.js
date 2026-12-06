@@ -37,13 +37,13 @@ export async function search(query, limit = 6, toText = stripHtml) {
     .map((hit) => ({ title: hit.title, snippet: toText(hit.snippet ?? ""), url: articleUrl(hit.title) }));
 }
 
-// Return { title, extract } for an article, following redirects. Results are cached per page load.
+// Return { title, extract, description } for an article, following redirects. Results are cached per page load.
 export async function fetchExtract(title) {
   if (cache.has(title)) return cache.get(title);
-  const data = await get({ action: "query", prop: "extracts", explaintext: "1", redirects: "1", titles: title });
+  const data = await get({ action: "query", prop: "extracts|description", explaintext: "1", redirects: "1", titles: title });
   const page = data.query?.pages?.[0];
   if (!page || page.missing || !page.extract) throw new Error(`No article found for “${title}”.`);
-  const result = { title: page.title, extract: page.extract };
+  const result = { title: page.title, extract: page.extract, description: page.description ?? "" };
   cache.set(title, result);
   return result;
 }

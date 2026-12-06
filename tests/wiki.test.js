@@ -30,8 +30,9 @@ test("search drops disambiguation pages and sends CORS + identity params", async
 });
 
 test("fetchExtract returns canonical title and caches", async () => {
-  const calls = mockFetch(() => ({ query: { pages: [{ title: "Heart", extract: "Some text." }] } }));
-  assert.deepEqual(await fetchExtract("heart"), { title: "Heart", extract: "Some text." });
+  const calls = mockFetch(() => ({ query: { pages: [{ title: "Heart", extract: "Some text.", description: "Organ" }] } }));
+  assert.deepEqual(await fetchExtract("heart"), { title: "Heart", extract: "Some text.", description: "Organ" });
+  assert.equal(calls[0].url.searchParams.get("prop"), "extracts|description");
   await fetchExtract("heart");
   assert.equal(calls.length, 1);
 });
