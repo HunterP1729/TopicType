@@ -36,7 +36,7 @@
   <p class="status" id="status" role="status"></p>
   <ol class="results-list" id="results" hidden></ol>
 
-  <section class="excerpt-wrap" aria-label="Excerpt">
+  <section class="excerpt-wrap" id="sec-excerpt" aria-label="Excerpt">
     <aside class="marginnote" id="marginnote" aria-live="off">
       <span id="clock"></span><br><span id="live-wpm"></span>
     </aside>
@@ -52,9 +52,12 @@
     <p class="headline"><span id="hl-wpm"></span> wpm <span class="sep">&middot;</span> <span id="hl-acc"></span>% accuracy</p>
     <p class="best" id="best"></p>
 
-    <table class="booktabs plain">
-      <tbody id="stats-body"></tbody>
-    </table>
+    <div class="table-scroll">
+      <table class="booktabs stats-row">
+        <thead><tr><th>Raw speed</th><th>Errors</th><th>Time</th><th>Words correct</th><th>Characters correct</th></tr></thead>
+        <tbody><tr id="stats-row"></tr></tbody>
+      </table>
+    </div>
 
     <figure class="plot">
       <div class="plot-area">
@@ -69,6 +72,7 @@
       <button type="button" class="sc-link" id="btn-random-again">random</button> &middot;
       <button type="button" class="sc-link" id="btn-topic">new topic</button>
     </p>
+    <p class="hint"><kbd>Tab</kbd> then <kbd>Enter</kbd> for a random test, or search a topic above</p>
   </section>
 
   <footer class="footnotes">

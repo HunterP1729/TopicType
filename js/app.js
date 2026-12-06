@@ -26,7 +26,7 @@ import * as wiki from "./wiki.js";
     placeholder: $("placeholder"), typing: $("typing"), capture: $("capture"), hint: $("hint"),
     clock: $("clock"), liveWpm: $("live-wpm"), secResults: $("sec-results"),
     hlWpm: $("hl-wpm"), hlAcc: $("hl-acc"), best: $("best"),
-    statsBody: $("stats-body"), legend: $("legend"), source: $("source"),
+    secExcerpt: $("sec-excerpt"), statsRow: $("stats-row"), legend: $("legend"), source: $("source"),
   };
 
   let article = null;   // { title, url, description, synopsis, text, words, truncated }
@@ -233,7 +233,8 @@ import * as wiki from "./wiki.js";
       return s;
     }));
     spans = [...el.typing.children];
-    el.typing.classList.remove("running", "done");
+    el.typing.classList.remove("running");
+    el.secExcerpt.hidden = false;
     el.typing.scrollTop = 0;
     el.placeholder.hidden = true;
     el.typing.hidden = false;
@@ -342,18 +343,11 @@ import * as wiki from "./wiki.js";
     test.done = true;
     clearInterval(test.timer);
     el.typing.classList.remove("running", "blurred");
-    el.typing.classList.add("done");
-    el.typing.scrollTop = 0;
-    el.typing.querySelector(".cur")?.classList.remove("cur");
     el.capture.blur();
-    el.hint.hidden = true;
 
     const last = test.keys.length ? test.keys[test.keys.length - 1].t : 0;
     const durMs = timedOut ? test.seconds * 1000 : Math.max(last, 1);
-    el.clock.textContent = `${(durMs / 1000).toFixed(1)} s`;
-    const stats = computeStats(test, durMs);
-    el.liveWpm.textContent = `${Math.round(stats.net)} wpm`;
-    record(stats);
+    record(computeStats(test, durMs));
   }
 
   // Save the finished test, comparing against earlier ones for the personal-best note.
@@ -434,24 +428,20 @@ import * as wiki from "./wiki.js";
     el.best.textContent = best === null ? ""
       : stats.net > best ? "New personal best" : `Personal best ${Math.round(best)} wpm`;
 
-    const rows = [
-      ["Raw speed", `${stats.raw.toFixed(1)} wpm`],
-      ["Errors", stats.errors],
-      ["Time", `${stats.seconds.toFixed(1)} s`],
-      ["Words correct", `${stats.wordsCorrect} / ${stats.wordsAttempted}`],
-      ["Characters correct", `${stats.correct} / ${stats.typed}`],
+    const values = [
+      `${stats.raw.toFixed(1)} wpm`,
+      stats.errors,
+      `${stats.seconds.toFixed(1)} s`,
+      `${stats.wordsCorrect} / ${stats.wordsAttempted}`,
+      `${stats.correct} / ${stats.typed}`,
     ];
-    el.statsBody.replaceChildren(...rows.map(([k, v]) => {
-      const tr = document.createElement("tr");
-      tr.innerHTML = `<td></td><td class="r"></td>`;
-      tr.children[0].textContent = k;
-      tr.children[1].textContent = v;
-      return tr;
-    }));
+    el.statsRow.replaceChildren(...values.map((v) => Object.assign(document.createElement("td"), { textContent: v })));
 
+    // The results take the excerpt's place, so the whole outcome fits on one screen.
+    el.secExcerpt.hidden = true;
     el.secResults.hidden = false;
     drawChart(stats);
-    el.secResults.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   // ---------------------------------------------------------------- chart
@@ -508,12 +498,8 @@ import * as wiki from "./wiki.js";
   $("btn-retry").addEventListener("click", prepareTest);
   $("btn-new").addEventListener("click", () => loadExcerpt(article.title));
   $("btn-random").addEventListener("click", loadRandom);
-  $("btn-random-again").addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    loadRandom();
-  });
+  $("btn-random-again").addEventListener("click", loadRandom);
   $("btn-topic").addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
     el.topic.value = "";
     fitTopic();
     el.topic.focus({ preventScroll: true });

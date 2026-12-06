@@ -43,7 +43,7 @@ body {
   max-width: 8.5in;
   min-height: 11in;
   margin: 0 auto;
-  padding: 1in 1in 0.9in;
+  padding: .85in 1in 0.9in;
   background: var(--paper);
   box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 6px 24px rgba(0,0,0,.08);
 }
@@ -57,7 +57,7 @@ kbd { font-family: var(--mono); font-size: .9em; }
 /* ---- Running head (fancyhdr-style) ----------------------------------- */
 .runhead {
   position: absolute;
-  top: .5in;
+  top: .4in;
   left: 1in;
   right: 1in;
   display: flex;
@@ -75,7 +75,7 @@ a.sc-link:hover { text-decoration: underline; }
 /* ---- Title & controls ----------------------------------------------- */
 .titleblock { text-align: center; margin-bottom: 1.6em; }
 .titleblock h1 { font-size: 1.72em; font-weight: 400; line-height: 1.25; margin: 0; }
-.titleblock.compact { margin-bottom: 1.1em; }
+.titleblock.compact { margin-bottom: .8em; }
 
 .controls { text-align: center; margin: 0 0 .4em; }
 .controls-row { margin: 0 0 .35em; }
@@ -161,7 +161,6 @@ p.indent { text-indent: 1.5em; text-align: justify; hyphens: auto; margin: 0 0 1
   scrollbar-width: none;
 }
 .typing::-webkit-scrollbar { display: none; }
-.typing.done { max-height: none; overflow: visible; cursor: default; }
 .typing.blurred { filter: blur(1.5px); opacity: .6; }
 .typing span.ok { color: var(--ink); }
 .typing span.bad {
@@ -191,10 +190,15 @@ p.indent { text-indent: 1.5em; text-align: justify; hyphens: auto; margin: 0 0 1
 .hint kbd { font-size: .95em; }
 
 /* ---- Results -------------------------------------------------------- */
-#sec-results { margin-top: 2.2em; }
+#sec-results { margin-top: .4em; }
 .headline { text-align: center; font-size: 1.7em; margin: 0; font-variant-numeric: tabular-nums; }
 .headline .sep { color: var(--ink-soft); margin: 0 .2em; }
-.best { text-align: center; font-style: italic; color: var(--ink-soft); font-size: .9em; min-height: 1.45em; margin: .2em 0 1.2em; }
+.best { text-align: center; font-style: italic; color: var(--ink-soft); font-size: .9em; min-height: 1.45em; margin: .2em 0 1em; }
+table.booktabs.stats-row th, table.booktabs.stats-row td { text-align: center; padding-left: .8em; padding-right: .8em; white-space: nowrap; }
+#sec-results figure.plot { margin: 1.2em 0 .6em; }
+#sec-results .plot-area { height: 210px; }
+#sec-results .actions { margin-top: .9em; }
+#sec-results .hint { margin-top: .5em; }
 table.booktabs.plain tbody tr:first-child td { border-top: 1.6px solid var(--rule); }
 figure { margin: 1.6em 0; }
 
