@@ -51,11 +51,21 @@ export function targetWords({ words, seconds } = {}) {
  * Returns { text, words, truncated } where truncated means the article was shorter than requested.
  */
 export function pickExcerpt(paragraphs, target, random = Math.random) {
-  const sentences = [];  // [paragraph index, sentence]
-  paragraphs.forEach((p, i) => splitSentences(p).forEach((s) => sentences.push([i, s])));
+  return pickFromSentences(toSentences(paragraphs), target, random);
+}
+
+// Split paragraphs once into [paragraph index, sentence, word count], for any number of picks.
+export function toSentences(paragraphs) {
+  const sentences = [];
+  paragraphs.forEach((p, i) => splitSentences(p).forEach((s) => sentences.push([i, s, countWords(s)])));
+  return sentences;
+}
+
+// pickExcerpt on sentences already split by toSentences.
+export function pickFromSentences(sentences, target, random = Math.random) {
   if (!sentences.length) return { text: "", words: 0, truncated: true };
 
-  const total = sentences.reduce((n, [, s]) => n + countWords(s), 0);
+  const total = sentences.reduce((n, [, , w]) => n + w, 0);
   if (total <= target) {
     return { text: sentences.map(([, s]) => s).join(" "), words: total, truncated: true };
   }
@@ -63,17 +73,17 @@ export function pickExcerpt(paragraphs, target, random = Math.random) {
   // Candidate starts: first sentence of each paragraph that still leaves enough text after it.
   const starts = [];
   let remaining = total;
-  sentences.forEach(([pi, s], idx) => {
+  sentences.forEach(([pi, , w], idx) => {
     if ((idx === 0 || sentences[idx - 1][0] !== pi) && remaining >= target) starts.push(idx);
-    remaining -= countWords(s);
+    remaining -= w;
   });
   // The lead section is the most self-contained summary, so it is favoured.
   const start = starts.length ? weightedChoice(starts, starts.map((s) => (s === 0 ? 3 : 1)), random) : 0;
 
   const chosen = [];
   let count = 0;
-  for (const [, s] of sentences.slice(start)) {
-    const n = countWords(s);
+  for (let i = start; i < sentences.length; i++) {
+    const [, s, n] = sentences[i];
     if (count >= 0.9 * target && count + n - target > target - count) break;
     chosen.push(s);
     count += n;

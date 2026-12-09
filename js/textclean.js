@@ -18,11 +18,15 @@ const ASCII_MAP = {
   "þ": "th", "Þ": "Th", "ð": "d", "Ð": "D",
 };
 
+const ASCII_MAP_RE = new RegExp(`[${Object.keys(ASCII_MAP).join("")}]`, "gu");
+const NON_ASCII_RE = /[^\x20-\x7e]/;
+
 const HEADING_RE = /^\s*(={2,})\s*(.*?)\s*\1\s*$/;
 
 // Map punctuation and accented letters to plain ASCII; drop anything left over.
 export function toAscii(text) {
-  return [...text].map((ch) => ASCII_MAP[ch] ?? ch).join("")
+  if (!NON_ASCII_RE.test(text)) return text;  // most lines are already plain ASCII
+  return text.replace(ASCII_MAP_RE, (ch) => ASCII_MAP[ch])
     .normalize("NFKD")
     .replace(/\p{M}/gu, "")
     .replace(/[^\x20-\x7e]/g, "");

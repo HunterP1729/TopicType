@@ -12,6 +12,11 @@ test("toAscii maps punctuation and accents", () => {
   assert.equal(toAscii("中文 text"), " text");
 });
 
+test("toAscii leaves plain ASCII alone and still drops control characters", () => {
+  assert.equal(toAscii(PROSE), PROSE);
+  assert.equal(toAscii("tab\there"), "tabhere");
+});
+
 test("headings removed and stop sections truncate", () => {
   const raw = `${PROSE}\n\n== History ==\n${PROSE}\n\n== References ==\n${PROSE} Extra.`;
   assert.deepEqual(cleanExtract(raw), [PROSE, PROSE]);

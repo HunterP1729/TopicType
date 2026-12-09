@@ -1,0 +1,7 @@
+{
+  "_note": "Medians of 15 live runs, 100-word target, of the sequential loader (search, then each extract in turn) before prefetching. 2026-12-09.",
+  "search": 133.3,
+  "fetch": 136.8,
+  "process": 2.8,
+  "total": 272.9
+}

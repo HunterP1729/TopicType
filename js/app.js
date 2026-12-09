@@ -1,7 +1,7 @@
-import { PRESETS, nearestPreset, pickExcerpt, splitSentences, targetWords } from "./excerpt.js";
+import { createRandomSource, loadArticle } from "./articles.js";
+import { PRESETS, nearestPreset, targetWords } from "./excerpt.js";
 import { GREY, INK, RED, applyChartDefaults, axis, crossSample, lineSample, pgfFrame, tooltip } from "./plot.js";
 import { allTests, saveTest } from "./store.js";
-import { cleanExtract } from "./textclean.js";
 import * as wiki from "./wiki.js";
 
 (() => {
@@ -120,27 +120,11 @@ import * as wiki from "./wiki.js";
       : targetWords({ seconds: settings.seconds });
   }
 
-  // Fetch an article and cut an excerpt from it; null if it has no usable prose.
-  async function buildArticle(title, target) {
-    const page = await wiki.fetchExtract(title);
-    const paragraphs = cleanExtract(page.extract);
-    const excerpt = pickExcerpt(paragraphs, target);
-    if (!excerpt.text) return null;
-    return {
-      title: page.title,
-      url: wiki.articleUrl(page.title),
-      description: page.description,
-      // The opening of the lead section doubles as a synopsis on the history page.
-      synopsis: splitSentences(paragraphs[0] ?? "").slice(0, 2).join(" "),
-      ...excerpt,
-    };
-  }
-
   async function loadExcerpt(title) {
     setStatus(`Retrieving an excerpt from “${title}”…`);
     let next;
     try {
-      next = await buildArticle(title, currentTarget());
+      next = await loadArticle(title, currentTarget());
     } catch (err) {
       setStatus(err.message, true);
       return;
@@ -152,7 +136,8 @@ import * as wiki from "./wiki.js";
     showArticle(next);
   }
 
-  // Try a few random articles and take the first long enough for the requested length.
+  // Random excerpts come from a batch fetched ahead of time, so they usually load without waiting.
+  const randomSource = createRandomSource();
   let randomLoading = false;
   async function loadRandom() {
     if (randomLoading) return;
@@ -161,14 +146,9 @@ import * as wiki from "./wiki.js";
     if (test && !test.done) { clearInterval(test.timer); test.done = true; }
     setStatus("Choosing a random article…");
     el.results.hidden = true;
-    const target = currentTarget();
     let next = null;
     try {
-      for (const title of await wiki.randomArticles(5)) {
-        const candidate = await buildArticle(title, target);
-        next ??= candidate;
-        if (candidate && !candidate.truncated) { next = candidate; break; }
-      }
+      next = await randomSource.next(currentTarget());
       if (next) showArticle(next, true);
       else setStatus("Couldn’t find a suitable random article. Try again.", true);
     } catch (err) {
@@ -514,4 +494,5 @@ import * as wiki from "./wiki.js";
 
   renderLengths();
   fitTopic();
+  randomSource.prefetch();
 })();

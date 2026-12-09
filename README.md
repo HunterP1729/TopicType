@@ -1,6 +1,6 @@
 # TopicType
 
-**[Try it →](https://hunterp1789.github.io/TopicType/)**
+**[Try it →](https://hunterp1729.github.io/TopicType/)**
 
 Typing tests made from informative text. Pick any topic, and TopicType pulls an excerpt from the
 matching English Wikipedia article. When you finish, it reports your speed and accuracy and graphs
@@ -30,6 +30,7 @@ It's a static site with no build step and no server. The browser calls the Wikip
 | File | Purpose |
 | --- | --- |
 | `js/wiki.js` | Searches Wikipedia and fetches plaintext article extracts. |
+| `js/articles.js` | Turns extracts into excerpts. Prefetches random articles so they load without waiting. |
 | `js/textclean.js` | Removes headings and reference sections. Converts quotes, dashes and accents to ASCII so every character can be typed on a US keyboard. |
 | `js/excerpt.js` | Picks a run of whole sentences that starts at a paragraph and is close to the target length. Lead paragraphs are favoured. Time mode sizes the text at 2.5 words/s. |
 | `js/app.js` | Typing engine, stats and chart. |
@@ -47,6 +48,7 @@ The site uses ES modules, so serve it over HTTP. Opening `index.html` directly f
 ```sh
 python -m http.server 8000      # then open http://127.0.0.1:8000
 node --test tests/              # unit tests, no npm install needed
+node bench/random-load.mjs      # random-article load times against live Wikipedia
 ```
 
 ## Credits and licences

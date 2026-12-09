@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 
-import { articleUrl, fetchExtract, randomArticles, search } from "../js/wiki.js";
+import { articleUrl, fetchExtract, randomPages, search } from "../js/wiki.js";
 
 const realFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = realFetch; });
@@ -47,11 +47,21 @@ test("articleUrl encodes titles", () => {
   assert.equal(articleUrl("AC/DC"), "https://en.wikipedia.org/wiki/AC/DC");
 });
 
-test("randomArticles samples Featured and Good articles in random order", async () => {
-  const calls = mockFetch(() => ({ query: { search: [{ title: "Western barn owl" }, { title: "Hurricane Iris" }] } }));
-  assert.deepEqual(await randomArticles(2), ["Western barn owl", "Hurricane Iris"]);
+test("randomPages samples Featured and Good articles in random order, with one extract", async () => {
+  const calls = mockFetch(() => ({ query: { pages: [
+    { title: "Western barn owl", index: 2, description: "Bird" },
+    { title: "Hurricane Iris", index: 1, description: "Storm", extract: "Iris text." },
+  ] } }));
+  assert.deepEqual(await randomPages(2), [
+    { title: "Hurricane Iris", description: "Storm", extract: "Iris text." },
+    { title: "Western barn owl", description: "Bird" },
+  ]);
   const params = calls[0].url.searchParams;
-  assert.equal(params.get("srsort"), "random");
-  assert.equal(params.get("srsearch"), "incategory:Featured_articles|Good_articles");
-  assert.equal(params.get("srlimit"), "2");
+  assert.equal(params.get("gsrsort"), "random");
+  assert.equal(params.get("gsrsearch"), "incategory:Featured_articles|Good_articles");
+  assert.equal(params.get("gsrlimit"), "2");
+  assert.equal(params.get("explaintext"), "1");
+  // The included extract is cached, so loading the same article again needs no request.
+  assert.equal((await fetchExtract("Hurricane Iris")).extract, "Iris text.");
+  assert.equal(calls.length, 1);
 });

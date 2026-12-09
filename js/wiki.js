@@ -3,7 +3,7 @@
 const API_URL = "https://en.wikipedia.org/w/api.php";
 const ARTICLE_URL = "https://en.wikipedia.org/wiki/";
 // Browsers can't set User-Agent; Wikimedia reads this header instead to identify API clients.
-const HEADERS = { "Api-User-Agent": "TopicType/1.0 (https://github.com/HunterP1789/TopicType)" };
+const HEADERS = { "Api-User-Agent": "TopicType/1.0 (https://github.com/HunterP1729/TopicType)" };
 
 const cache = new Map();
 
@@ -38,10 +38,23 @@ export async function search(query, limit = 6, toText = stripHtml) {
 }
 
 // A random sample of Featured and Good articles: long, well-written prose, unlike most random pages.
-export async function randomArticles(limit = 5) {
-  const data = await get({ action: "query", list: "search", srsearch: "incategory:Featured_articles|Good_articles",
-                           srsort: "random", srlimit: String(limit), srnamespace: "0", srprop: "" });
-  return (data.query?.search ?? []).map((hit) => hit.title);
+// The same round trip returns the full extract of one of them (the API gives whole-article extracts
+// for one page per request). Returns [{ title, description, extract? }] in random order; pages
+// without an extract still need fetchExtract.
+export async function randomPages(limit = 5) {
+  const data = await get({ action: "query", generator: "search", gsrsearch: "incategory:Featured_articles|Good_articles",
+                           gsrsort: "random", gsrlimit: String(limit), gsrnamespace: "0",
+                           prop: "extracts|description", explaintext: "1", exlimit: "1" });
+  return (data.query?.pages ?? [])
+    .sort((a, b) => a.index - b.index)
+    .map((page) => {
+      const result = { title: page.title, description: page.description ?? "" };
+      if (page.extract) {
+        result.extract = page.extract;
+        cache.set(page.title, result);
+      }
+      return result;
+    });
 }
 
 // Return { title, extract, description } for an article, following redirects. Results are cached per page load.

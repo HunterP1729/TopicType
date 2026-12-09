@@ -5,6 +5,8 @@ from `main` at the repo root.
 
 - Tests: `node --test tests/`. These are Node built-in tests with no dependencies. Wikipedia is
   mocked by replacing `globalThis.fetch`.
+- Benchmark: `node bench/random-load.mjs [runs] [words]` times random-article clicks against live
+  Wikipedia by component and compares them with `bench/baseline.json`. Keep the runs small.
 - Local preview: `python -m http.server 8000`. ES modules don't load from `file://`.
 - The browser calls the Wikipedia Action API directly. It needs `origin=*` for CORS and sends an
   `Api-User-Agent` header to identify the app.
